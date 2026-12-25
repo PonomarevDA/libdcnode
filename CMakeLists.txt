@@ -38,6 +38,12 @@ target_include_directories(libdcnode PUBLIC
     ${DSDL_OUT_DIR}/include
 )
 
+set(DRONECAN_BITRATE 1000000 CACHE STRING "Classic CAN bitrate in bits per second")
+if(NOT DRONECAN_BITRATE MATCHES "^[1-9][0-9]*$" OR DRONECAN_BITRATE GREATER 1000000)
+    message(FATAL_ERROR "DRONECAN_BITRATE must be in 1..1000000")
+endif()
+target_compile_definitions(libdcnode PRIVATE DRONECAN_BITRATE=${DRONECAN_BITRATE})
+
 target_compile_definitions(libdcnode PUBLIC
     DRONECAN_CXX_WRAPPERS=1
 )
