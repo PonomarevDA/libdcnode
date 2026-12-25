@@ -20,6 +20,10 @@
 #define MAX_PARAM_NAME_LENGTH 32
 #endif
 
+#ifndef DRONECAN_BITRATE
+#define DRONECAN_BITRATE 1000000U
+#endif
+
 #ifndef CANARD_BUFFER_SIZE
 #define CANARD_BUFFER_SIZE 1024
 #endif
@@ -382,7 +386,10 @@ static void uavcanProtocolGetNodeInfoHandle(CanardRxTransfer *transfer)
 
 static void uavcanProtocolParamGetSetHandle(CanardRxTransfer *transfer)
 {
-    // Value value
+    if (transfer->payload_len < 2)
+    {
+        return;
+    }
     uint8_t set_value_type_tag = uavcanParamGetSetDecodeValueTag(transfer);
     int64_t val_int64 = 0;
     uint8_t val_string[STRING_MAX_SIZE];
@@ -391,16 +398,30 @@ static void uavcanProtocolParamGetSetHandle(CanardRxTransfer *transfer)
     switch (set_value_type_tag)
     {
     case PARAM_VALUE_INTEGER:
+        if (transfer->payload_len < 10)
+        {
+            return;
+        }
         val_int64 = uavcanParamGetSetDecodeInteger(transfer);
         offset = 80;
         break;
     case PARAM_VALUE_STRING:
+        if (transfer->payload_len < 3)
+        {
+            return;
+        }
         str_len = uavcanParamGetSetDecodeString(transfer, val_string);
         offset = 24 + 8 * str_len;
         break;
     default:
         offset = 16;
         break;
+    }
+
+    if (str_len > sizeof(val_string) || transfer->payload_len < offset / 8 ||
+        transfer->payload_len - offset / 8 > MAX_PARAM_NAME_LENGTH)
+    {
+        return;
     }
 
     // uint8[<=92] recv_name
@@ -423,7 +444,8 @@ static void uavcanProtocolParamGetSetHandle(CanardRxTransfer *transfer)
     const char *name = params.getName(param_idx);
     if (params.isInteger(param_idx))
     {
-        if (set_value_type_tag == PARAM_VALUE_INTEGER)
+        if (set_value_type_tag == PARAM_VALUE_INTEGER &&
+            val_int64 >= INT32_MIN && val_int64 <= INT32_MAX)
         {
             params.integer.setValue(param_idx, val_int64);
         }
@@ -528,7 +550,7 @@ int16_t uavcanInitApplication(ParamsApi params_api, PlatformApi platform_api, co
 
     params = params_api;
 
-    int16_t res = platform.can.init(1000000, CAN_DRIVER_FIRST);
+    int16_t res = platform.can.init(DRONECAN_BITRATE, CAN_DRIVER_FIRST);
     if (res < 0)
     {
         return res;
