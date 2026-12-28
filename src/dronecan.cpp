@@ -480,7 +480,7 @@ static void uavcanParamExecuteOpcodeHandle(CanardRxTransfer *transfer)
     switch (opcode)
     {
     case 0:
-        ok = (params.save() == -1) ? 0 : 1;
+        ok = (params.save() < 0) ? 0 : 1;
         break;
     case 1:
         ok = (params.resetToDefault() < 0) ? 0 : 1;
