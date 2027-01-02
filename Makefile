@@ -34,7 +34,7 @@ ubuntu: ubuntu-build
 
 tests:
 	cmake -S $(ROOT_DIR) -B $(BUILD_TESTS_DIR) -DLIBDCNODE_BUILD_TESTS=ON
-	cmake --build $(BUILD_TESTS_DIR) --target libdcnode_pub_sub_test
+	cmake --build $(BUILD_TESTS_DIR) --target libdcnode_pub_sub_test libdcnode_getset_string_test
 	ctest --test-dir $(BUILD_TESTS_DIR) --output-on-failure
 
 clean:

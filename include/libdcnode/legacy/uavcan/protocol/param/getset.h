@@ -145,6 +145,11 @@ uint8_t uavcanParamGetSetDecodeString(
     uint8_t str_len = 0;
     canardDecodeScalar(transfer, 16, 8, false, &str_len);
 
+    // The buffer is handed to ParamsApi as a fixed-size string array and
+    // read back as a C string, so the tail past str_len must be zeroed:
+    // otherwise it keeps uninitialized bytes or the previous value.
+    memset(val_string, 0, STRING_MAX_SIZE);
+
     int offset = 24;
     uint32_t len = (str_len < STRING_MAX_SIZE) ? str_len : STRING_MAX_SIZE;
     for (uint_fast8_t idx = 0; idx < len; idx++) {
