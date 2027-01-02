@@ -81,4 +81,17 @@ if(LIBDCNODE_BUILD_TESTS)
         $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Werror>
     )
     add_test(NAME libdcnode_pub_sub_test COMMAND libdcnode_pub_sub_test)
+
+    add_executable(libdcnode_getset_string_test
+        ${CMAKE_CURRENT_LIST_DIR}/tests/getset_string_test.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/Libs/libcanard_v0/canard.c
+    )
+    target_include_directories(libdcnode_getset_string_test PRIVATE
+        ${CMAKE_CURRENT_LIST_DIR}/include
+        ${CMAKE_CURRENT_LIST_DIR}/Libs
+    )
+    target_compile_options(libdcnode_getset_string_test PRIVATE
+        $<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Werror>
+    )
+    add_test(NAME libdcnode_getset_string_test COMMAND libdcnode_getset_string_test)
 endif()
